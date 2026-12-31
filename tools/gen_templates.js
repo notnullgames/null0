@@ -23,7 +23,7 @@ const CDN = 'https://notnullgames.github.io/null0'
 const RAW = 'https://raw.githubusercontent.com/notnullgames/null0/main'
 
 // file-watch extensions for the dev-server, per language
-const watchExts = (lang) => [...new Set([lang.file.split('.').pop(), 'png', 'json', 'wav', 'ogg', 'tmx', 'tsx'])].join(',')
+const watchExts = (lang) => [...new Set([lang.file.split('.').pop(), ...(lang.file.endsWith('.tsx') ? ['ts'] : []), 'png', 'json', 'wav', 'ogg', 'tmx', 'tsx'])].join(',')
 
 // the docker invocation that builds the cart. CI runs as root and wants no
 // --user; a developer's machine wants their own uid so /out isn't root-owned.

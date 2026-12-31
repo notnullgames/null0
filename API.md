@@ -1890,6 +1890,7 @@ docker run --rm -v .:/src -v .:/out ghcr.io/notnullgames/null0-cart-<image> myga
 | WAT | `wat` | compiled | `main.wat` | `(func (export "update") ...)` | [`null0.wat`](carts/wat/null0.wat) (reference) |
 | Walt | `walt` | compiled | `main.walt` | `export function update() {}` | [`null0.walt`](carts/walt/null0.walt) (reference) |
 | JavaScript | `quickjs` | interpreted | `main.js` | `export function update () {}` | [`null0.d.ts`](carts/js/null0.d.ts) |
+| React (Bureau) | `bureau` | interpreted | `main.tsx` | `export function update() {}` | [`null0.d.ts`](carts/js/null0.d.ts) |
 | Python | `python` | interpreted | `main.py` | `def update():` | [`null0.pyi`](carts/python/null0.pyi) |
 | Lua | `lua` | interpreted | `main.lua` | `function update() end` | [`null0.lua`](carts/lua/null0.lua) |
 | Wren | `wren` | interpreted | `main.wren` | `var update = Fn.new {}` | [`null0.wren`](carts/wren/null0.wren) |
