@@ -20,8 +20,7 @@ static wasm_function_inst_t cart_callback_mouseDown = NULL;
 static wasm_function_inst_t cart_callback_mouseUp = NULL;
 static wasm_function_inst_t cart_callback_mouseMoved = NULL;
 
-static int callback_args[2];
-static float callback_float_args[2];
+static uint32_t callback_args[2];
 
 bool cart_init(pntr_app *app, unsigned char *wasmBytes, unsigned int wasmSize) {
   char error_buf[128];
@@ -238,10 +237,11 @@ void cart_mouseUp(pntr_app_mouse_button button) {
 }
 
 void cart_mouseMoved(float x, float y) {
-  callback_float_args[0] = x;
-  callback_float_args[1] = y;
+  // wamr takes every arg as raw 32-bit cells
+  memcpy(&callback_args[0], &x, sizeof(x));
+  memcpy(&callback_args[1], &y, sizeof(y));
   if (cart_callback_mouseMoved != NULL && !wasi_cart_has_exited()) {
-    if (!wasm_runtime_call_wasm(exec_env, cart_callback_mouseMoved, 2, callback_float_args)) {
+    if (!wasm_runtime_call_wasm(exec_env, cart_callback_mouseMoved, 2, callback_args)) {
       // not fatal, but warn about it
       pntr_app_log(PNTR_APP_LOG_WARNING, wasm_runtime_get_exception(module_inst));
       wasm_runtime_clear_exception(module_inst);
