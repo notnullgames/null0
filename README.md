@@ -57,7 +57,7 @@ These include the interpretor in `main.wasm`. This is repetitive (like every js 
 - [x] lua (via GopherLua)
 - [x] [wren](https://wren.io)
 - [x] [cyber](https://github.com/fubark/cyber) (via `persist_main` - see AGENTS.md)
-- [x] React/TSX (via [Bureau](https://bureau.tubatuba.net/) + QuickJS)
+- [x] [bureau](https://bureau.tubatuba.net/) (React/TSX UI, via QuickJS)
 
 **probably will not support**
 
