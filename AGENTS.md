@@ -306,7 +306,14 @@ repeated-callback model.)
 **Interpreted** (js, python, wren, lua): `main.wasm` is an _interpreter_ baked
 into the docker image at image-build time; the cart ships its script next to it.
 The generator writes the interpreter's glue (bindings + a harness that loads the
-script and forwards callbacks). (cyber is a harder case than the others: its
+script and forwards callbacks). (bureau is React in TSX, and has no generator
+of its own: it compiles the js carts' generated `quickjs-cart.c` with
+`NULL0_BINDINGS_ONLY` and uses `carts/js/null0.d.ts`. Its harness is
+`tools/docker/bureau-cart/main.cpp`, which drives Bureau's `View` from QuickJS
+- Bureau's own host is Hermes on a thread, with C++ exceptions, so none of that
+can be a cart. The functions on `__native` have to match the pinned Bureau's
+`src/js/view_bridge.cpp`: check them when you change `BUREAU_COMMIT`. `main.qbc`
+is bytecode, only readable by the exact `QUICKJS_COMMIT` that compiled it.) (cyber is a harder case than the others: its
 public C API (`libcyber`) has no way to re-invoke a script-defined function
 after the initial `cl_vm_eval` - no `cl_call_value`, and the fiber/task-resume
 path is commented out in its own source. The fix is `persist_main` (a

@@ -1,0 +1,44 @@
+diff --git a/src/smooth/ftgrays.c b/src/smooth/ftgrays.c
+index b7c0632..2b4e1b1 100644
+--- a/src/smooth/ftgrays.c
++++ b/src/smooth/ftgrays.c
+@@ -510,7 +510,7 @@ typedef ptrdiff_t  FT_PtrDist;
+     FT_Raster_Span_Func  render_span;
+     void*                render_span_data;
+ 
+-    ft_jmp_buf  jump_buffer;
++    int         overflow;
+ 
+   } gray_TWorker, *gray_PWorker;
+ 
+@@ -615,7 +615,11 @@ typedef ptrdiff_t  FT_PtrDist;
+       /* insert new cell */
+       cell = ras.cell_free++;
+       if ( cell >= ras.cell_null )
+-        ft_longjmp( ras.jump_buffer, 1 );
++      {
++        ras.overflow = 1;
++        ras.cell     = ras.cell_null;
++        return;
++      }
+ 
+       cell->x     = ex;
+       cell->area  = 0;
+@@ -1703,13 +1707,16 @@ typedef ptrdiff_t  FT_PtrDist;
+     volatile int  error;
+ 
+ 
+-    if ( ft_setjmp( ras.jump_buffer ) == 0 )
++    ras.overflow = 0;
++    if ( 1 )
+     {
+       if ( continued )
+         FT_Trace_Disable();
+       error = FT_Outline_Decompose( &ras.outline, &func_interface, &ras );
+       if ( continued )
+         FT_Trace_Enable();
++      if ( ras.overflow )
++        error = FT_THROW( Raster_Overflow );
+ 
+       FT_TRACE7(( "band [%d..%d]: %td cell%s remaining\n",
+                   ras.min_ey,
