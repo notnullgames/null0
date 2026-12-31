@@ -960,7 +960,7 @@ HOST_FUNCTION(bool, mouse_button_up, (pntr_app_mouse_button button), {
 // Load a sound from a file in cart.
 HOST_FUNCTION(uint32_t, load_sound, (uint32_t filename), {
  char* filenameHost = copy_string_from_cart(filename);
- uint32_t retHost = add_sound(pntr_load_sound(filenameHost));
+ uint32_t retHost = add_sound(pntr_load_sound(null0_app, filenameHost));
  free(filenameHost);
  return retHost;
 })

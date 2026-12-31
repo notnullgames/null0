@@ -40,7 +40,7 @@ const functions = {
   random_int: 'pntr_app_random(null0_app, ',
   random_seed_get: 'pntr_app_random_seed(null0_app',
   random_seed_set: 'pntr_app_random_set_seed(null0_app, ',
-  load_sound: 'pntr_load_sound(',
+  load_sound: 'pntr_load_sound(null0_app, ',
   play_sound: 'pntr_play_sound(',
   stop_sound: 'pntr_stop_sound(',
   unload_sound: 'pntr_unload_sound(',

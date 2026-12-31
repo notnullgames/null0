@@ -858,7 +858,7 @@ pntr_sound* null0_tts_sound(char* text, bool phonetic, int pitch, int speed, int
   }
   unsigned int byteLength = 0;
   char* wavData = sam_tts_sound(text, phonetic, pitch, speed, throat, mouth, sing, &byteLength);
-  pntr_sound* sound = pntr_load_sound_from_memory(PNTR_APP_SOUND_TYPE_WAV, (unsigned char*)wavData, byteLength);
+  pntr_sound* sound = pntr_load_sound_from_memory(null0_app, PNTR_APP_SOUND_TYPE_WAV, (unsigned char*)wavData, byteLength);
   // pntr_unload_memory(wavData);
   return sound;
 }
