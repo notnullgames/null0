@@ -365,6 +365,19 @@ export const languages = {
     decls: byLine(/^\s*function (\w+)\(/)
   },
 
+  bureau: {
+    title: 'React (Bureau)',
+    image: 'bureau',
+    kind: 'interpreted',
+    file: 'main.tsx',
+    binding: 'carts/js/null0.d.ts',
+    highlight: 'tsx',
+    callback: 'export function update() {}',
+    toolchain: 'QuickJS and Bureau, baked into main.wasm',
+    notes: ["[Bureau](https://bureau.tubatuba.net/) is a UI kit for games: draw your UI with its [components](https://bureau.tubatuba.net/library.html) and `render()` it once. Bureau's own website and docs describe Hermes, live-reload and a C++ API - none of those are in a cart.", 'The null0 API is plain globals, same as a JavaScript cart. What you draw in `update` goes under the UI. Without an `update`, the UI gets a black background.', 'Mouse, touch and keyboard drive the UI on their own. For a gamepad, call `useGamepad()` and `useGamepadDriver(true)` (from `bureau/kit/input/useGamepad.ts`) in one component.', 'On the native host, wasm is interpreted. Menus, shops and dialogs are fast, but a component that re-renders a lot of text every frame is not: draw things like scores and timers with `draw_text`.', "Only Bureau's Rathaus font is included, with latin characters. To use another face from its type styles, put the file at the path Bureau expects (like `fonts/IBMPlexSans-Regular.ttf`) next to `main.tsx`.", 'To change colors, fonts and sizes, add a [`looks.ts`](https://github.com/explodi/bureau/blob/main/docs/integrating.md#your-own-looks) next to `main.tsx`.'],
+    decls: byLine(/^\s*function (\w+)\(/)
+  },
+
   python: {
     title: 'Python',
     image: 'python',

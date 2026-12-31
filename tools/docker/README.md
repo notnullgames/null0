@@ -25,6 +25,7 @@ This directory is docker-builders of different carts.
 - `ghcr.io/notnullgames/null0-cart-jik` (Jik transpiles to C + wasi-sdk, linux/amd64 only)
 - `ghcr.io/notnullgames/null0-cart-haskell` (wasm32-wasi-ghc, reactor mode)
 - `ghcr.io/notnullgames/null0-cart-cyber` (interpreted, via `persist_main`)
+- `ghcr.io/notnullgames/null0-cart-bureau` (React UI in TSX, via Bureau + QuickJS)
 
 ### how carts get their bindings
 

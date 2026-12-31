@@ -1,10 +1,14 @@
 #include "null0.h"
 #include "quickjs.h"
-#include "quickjs-libc.h"
 
 JSRuntime *rt;
 JSContext *ctx;
 JSValue global;
+
+// tools/docker/bureau-cart has its own harness, and only wants the bindings
+#ifndef NULL0_BINDINGS_ONLY
+#include "quickjs-libc.h"
+
 JSValue args[2];
 
 void expose_things_to_js();
@@ -116,6 +120,8 @@ void unload() {
   // TODO: cleanup quickjs runtime vars, too
 }
 
+
+#endif // NULL0_BINDINGS_ONLY
 
 // type-converters
 
