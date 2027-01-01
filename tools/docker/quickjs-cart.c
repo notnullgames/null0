@@ -1280,7 +1280,7 @@ void expose_things_to_js() {
   JS_SetPropertyStr(ctx, global, "SCREEN", u32_to_js(SCREEN));
   JS_SetPropertyStr(ctx, global, "SCREEN_WIDTH", i32_to_js(SCREEN_WIDTH));
   JS_SetPropertyStr(ctx, global, "SCREEN_HEIGHT", i32_to_js(SCREEN_HEIGHT));
-  JS_SetPropertyStr(ctx, global, "NULL0_VERSION", string_to_js("0.0.24"));
+  JS_SetPropertyStr(ctx, global, "NULL0_VERSION", string_to_js("0.0.25"));
 
   JS_SetPropertyStr(ctx, global, "FILTER_NEARESTNEIGHBOR", JS_NewInt32(ctx, FILTER_NEARESTNEIGHBOR));
   JS_SetPropertyStr(ctx, global, "FILTER_BILINEAR", JS_NewInt32(ctx, FILTER_BILINEAR));
