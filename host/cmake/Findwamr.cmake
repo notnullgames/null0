@@ -1,5 +1,13 @@
 # the system we build *for* - the host system is wrong when cross-compiling (android)
 string(TOLOWER ${CMAKE_SYSTEM_NAME} WAMR_BUILD_PLATFORM)
+if(CMAKE_OSX_ARCHITECTURES STREQUAL "x86_64")
+  # WAMR looks at the mac it's built on, and would pick arm assembly for this
+  set (WAMR_BUILD_TARGET X86_64)
+elseif(CMAKE_OSX_ARCHITECTURES STREQUAL "arm64")
+  set (WAMR_BUILD_TARGET AARCH64)
+endif()
+# don't set WAMR_BUILD_INVOKE_NATIVE_GENERAL: it passes every arg as 32-bit int,
+# so a 64-bit host gets garbage for f32, f64 and i64
 set (WAMR_BUILD_INTERP 1)
 set (WAMR_BUILD_DEBUG_INTERP 0)
 set (WAMR_BUILD_FAST_INTERP 1)
