@@ -370,7 +370,7 @@ export const languages = {
     image: 'bureau',
     kind: 'interpreted',
     file: 'main.tsx',
-    binding: 'carts/js/null0.d.ts',
+    binding: 'carts/bureau/null0.d.ts',
     highlight: 'tsx',
     callback: 'export function update() {}',
     toolchain: 'QuickJS and Bureau, baked into main.wasm',

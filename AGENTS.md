@@ -41,7 +41,8 @@ change will vanish, and reviewers will assume the generator produced it:
 - `host/src/host.c` (from `tools/gen_host.js`)
 - `API.md` and `webroot/api.json` (from `tools/gen_api_docs.js`)
 - `carts/*/null0.*` - every language's bindings (`null0.h`, `null0.zig`, `null0.wren`, `null0.lua`, ...)
-- `carts/js/null0.d.ts` + `carts/js/jsconfig.json`, `carts/python/null0.pyi` +
+- `carts/js/null0.d.ts` + `carts/js/jsconfig.json`, `carts/bureau/null0.d.ts` +
+  `carts/bureau/tsconfig.json`, `carts/python/null0.pyi` +
   `carts/python/pyrightconfig.json` - editor-only definitions, the same job
   `carts/lua/null0.lua` does for LuaLS. Not shipped inside a cart (the
   `build_*.sh` scripts delete them).
@@ -50,7 +51,7 @@ change will vanish, and reviewers will assume the generator produced it:
   `Sync cart templates` workflow pushes these out; it is manual, dry-run by
   default, and refuses to run if `templates/` doesn't match the generator, so
   never hand-edit one - fix `gen_templates.js` and regenerate.
-- `tools/docker/quickjs-cart.c`, `tools/docker/wren-cart.c`, `tools/docker/lua-cart/main.go`, `tools/docker/python-cart/src/main.rs`, `tools/docker/haxe-cart/null0_shim.c`
+- `tools/docker/quickjs-cart.c`, `tools/docker/wren-cart.c`, `tools/docker/lua-cart/main.go`, `tools/docker/python-cart/src/main.rs`, `tools/docker/haxe-cart/null0_shim.c`, `tools/docker/bureau-cart/null0.hpp` + `callbacks.hpp`
 
 `gen` runs in two phases, and it has to: `gen_api_docs.js` and
 `gen_templates.js` both go through `tools/lang_docs.js`, which *reads* the
@@ -306,9 +307,10 @@ repeated-callback model.)
 **Interpreted** (js, python, wren, lua): `main.wasm` is an _interpreter_ baked
 into the docker image at image-build time; the cart ships its script next to it.
 The generator writes the interpreter's glue (bindings + a harness that loads the
-script and forwards callbacks). (bureau is React in TSX, and has no generator
-of its own: it compiles the js carts' generated `quickjs-cart.c` with
-`NULL0_BINDINGS_ONLY` and uses `carts/js/null0.d.ts`. Its harness is
+script and forwards callbacks). (bureau is React in TSX. It compiles the js carts'
+generated `quickjs-cart.c` with `NULL0_BINDINGS_ONLY` for the API itself, and
+`gen_cart_bureau.js` writes the rest: editor definitions, and the enums,
+imports and callbacks its harness needs. Its harness is
 `tools/docker/bureau-cart/main.cpp`, which drives Bureau's `View` from QuickJS
 - Bureau's own host is Hermes on a thread, with C++ exceptions, so none of that
 can be a cart. The functions on `__native` have to match the pinned Bureau's

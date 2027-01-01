@@ -21,25 +21,14 @@
 #include <string_view>
 #include <vector>
 
+#include "null0.hpp"
 #include "view/view.h"
 
 using bureau::KeyEvent;
 using bureau::PointerEvent;
 using Json = nlohmann::json;
 
-// null0.h is C only, so declare the little that's used here
-
-struct Color {
-  uint8_t r, g, b, a;
-};
-
-#define NULL0_IMPORT(n) extern "C" __attribute__((import_module("null0"), import_name(n)))
 #define NULL0_EXPORT(n) extern "C" __attribute__((export_name(n)))
-
-NULL0_IMPORT("clear")
-void clear(Color color);
-NULL0_IMPORT("draw_rectangle")
-void draw_rectangle(int posX, int posY, int width, int height, Color color);
 
 // from the generated quickjs-cart.c
 extern "C" {
@@ -282,6 +271,24 @@ static const JsFunction global_functions[] = {
 
 static const JsFunction performance_functions[] = {
   {"now", 0, [](ARGS) { return JS_NewFloat64(ctx, now()); }}};
+
+// until Bureau's kit loads (if the cart uses it) and brings a better console
+static JSValue print_args(JSContext *, JSValueConst, int argc, JSValueConst *argv) {
+  for (int i = 0; i < argc; i++) {
+    const char *text = JS_ToCString(ctx, argv[i]);
+    printf("%s%s", i ? " " : "", text ? text : "");
+    JS_FreeCString(ctx, text);
+  }
+  printf("\n");
+  return JS_UNDEFINED;
+}
+
+static const JsFunction console_functions[] = {
+  {"debug", 0, print_args},
+  {"info", 0, print_args},
+  {"log", 0, print_args},
+  {"warn", 0, print_args},
+  {"error", 0, print_args}};
 
 // `__native`: what Bureau's TypeScript asks of its host. Same names and shapes as
 // installViewBridge (src/js/view_bridge.cpp) and installServices (src/js/ui.cpp)
@@ -606,64 +613,64 @@ static void send_pointer(PointerEvent::Kind kind, int button = 0) {
   run_jobs();
 }
 
-// null0's Key is GLFW's numbering
+// what a browser would call it. letters and digits are their own ASCII
 static KeyEvent key_event(int key) {
   static const std::map<int, std::pair<const char *, const char *>> named = {
-    {32, {" ", "Space"}},
-    {256, {"Escape", "Escape"}},
-    {257, {"Enter", "Enter"}},
-    {258, {"Tab", "Tab"}},
-    {259, {"Backspace", "Backspace"}},
-    {260, {"Insert", "Insert"}},
-    {261, {"Delete", "Delete"}},
-    {262, {"ArrowRight", "ArrowRight"}},
-    {263, {"ArrowLeft", "ArrowLeft"}},
-    {264, {"ArrowDown", "ArrowDown"}},
-    {265, {"ArrowUp", "ArrowUp"}},
-    {266, {"PageUp", "PageUp"}},
-    {267, {"PageDown", "PageDown"}},
-    {268, {"Home", "Home"}},
-    {269, {"End", "End"}},
-    {330, {".", "NumpadDecimal"}},
-    {331, {"/", "NumpadDivide"}},
-    {332, {"*", "NumpadMultiply"}},
-    {333, {"-", "NumpadSubtract"}},
-    {334, {"+", "NumpadAdd"}},
-    {335, {"Enter", "NumpadEnter"}},
-    {336, {"=", "NumpadEqual"}},
-    {340, {"Shift", "ShiftLeft"}},
-    {341, {"Control", "ControlLeft"}},
-    {342, {"Alt", "AltLeft"}},
-    {343, {"Meta", "MetaLeft"}},
-    {344, {"Shift", "ShiftRight"}},
-    {345, {"Control", "ControlRight"}},
-    {346, {"Alt", "AltRight"}},
-    {347, {"Meta", "MetaRight"}}};
+    {KEY_SPACE, {" ", "Space"}},
+    {KEY_ESCAPE, {"Escape", "Escape"}},
+    {KEY_ENTER, {"Enter", "Enter"}},
+    {KEY_TAB, {"Tab", "Tab"}},
+    {KEY_BACKSPACE, {"Backspace", "Backspace"}},
+    {KEY_INSERT, {"Insert", "Insert"}},
+    {KEY_DELETE, {"Delete", "Delete"}},
+    {KEY_RIGHT, {"ArrowRight", "ArrowRight"}},
+    {KEY_LEFT, {"ArrowLeft", "ArrowLeft"}},
+    {KEY_DOWN, {"ArrowDown", "ArrowDown"}},
+    {KEY_UP, {"ArrowUp", "ArrowUp"}},
+    {KEY_PAGE_UP, {"PageUp", "PageUp"}},
+    {KEY_PAGE_DOWN, {"PageDown", "PageDown"}},
+    {KEY_HOME, {"Home", "Home"}},
+    {KEY_END, {"End", "End"}},
+    {KEY_KP_DECIMAL, {".", "NumpadDecimal"}},
+    {KEY_KP_DIVIDE, {"/", "NumpadDivide"}},
+    {KEY_KP_MULTIPLY, {"*", "NumpadMultiply"}},
+    {KEY_KP_SUBTRACT, {"-", "NumpadSubtract"}},
+    {KEY_KP_ADD, {"+", "NumpadAdd"}},
+    {KEY_KP_ENTER, {"Enter", "NumpadEnter"}},
+    {KEY_KP_EQUAL, {"=", "NumpadEqual"}},
+    {KEY_LEFT_SHIFT, {"Shift", "ShiftLeft"}},
+    {KEY_LEFT_CONTROL, {"Control", "ControlLeft"}},
+    {KEY_LEFT_ALT, {"Alt", "AltLeft"}},
+    {KEY_LEFT_SUPER, {"Meta", "MetaLeft"}},
+    {KEY_RIGHT_SHIFT, {"Shift", "ShiftRight"}},
+    {KEY_RIGHT_CONTROL, {"Control", "ControlRight"}},
+    {KEY_RIGHT_ALT, {"Alt", "AltRight"}},
+    {KEY_RIGHT_SUPER, {"Meta", "MetaRight"}}};
   // hosts report keys, not text, so assume a US layout
   static const std::map<int, std::array<const char *, 3>> punctuation = {
-    {39, {"'", "\"", "Quote"}},
-    {44, {",", "<", "Comma"}},
-    {45, {"-", "_", "Minus"}},
-    {46, {".", ">", "Period"}},
-    {47, {"/", "?", "Slash"}},
-    {59, {";", ":", "Semicolon"}},
-    {61, {"=", "+", "Equal"}},
-    {91, {"[", "{", "BracketLeft"}},
-    {92, {"\\", "|", "Backslash"}},
-    {93, {"]", "}", "BracketRight"}},
-    {96, {"`", "~", "Backquote"}}};
+    {KEY_APOSTROPHE, {"'", "\"", "Quote"}},
+    {KEY_COMMA, {",", "<", "Comma"}},
+    {KEY_MINUS, {"-", "_", "Minus"}},
+    {KEY_PERIOD, {".", ">", "Period"}},
+    {KEY_SLASH, {"/", "?", "Slash"}},
+    {KEY_SEMICOLON, {";", ":", "Semicolon"}},
+    {KEY_EQUAL, {"=", "+", "Equal"}},
+    {KEY_LEFT_BRACKET, {"[", "{", "BracketLeft"}},
+    {KEY_BACKSLASH, {"\\", "|", "Backslash"}},
+    {KEY_RIGHT_BRACKET, {"]", "}", "BracketRight"}},
+    {KEY_GRAVE_ACCENT, {"`", "~", "Backquote"}}};
 
   KeyEvent event;
-  if (key >= 'A' && key <= 'Z') {
+  if (key >= KEY_A && key <= KEY_Z) {
     event.key = std::string(1, shift ? key : key - 'A' + 'a');
     event.code = std::string("Key") + (char)key;
-  } else if (key >= '0' && key <= '9') {
+  } else if (key >= KEY_0 && key <= KEY_9) {
     event.key = std::string(1, shift ? ")!@#$%^&*("[key - '0'] : key);
     event.code = std::string("Digit") + (char)key;
-  } else if (key >= 290 && key <= 314) {
-    event.key = event.code = "F" + std::to_string(key - 289);
-  } else if (key >= 320 && key <= 329) {
-    event.key = std::to_string(key - 320);
+  } else if (key >= KEY_F1 && key <= KEY_F25) {
+    event.key = event.code = "F" + std::to_string(key - KEY_F1 + 1);
+  } else if (key >= KEY_KP_0 && key <= KEY_KP_9) {
+    event.key = std::to_string(key - KEY_KP_0);
     event.code = "Numpad" + event.key;
   } else if (auto found = named.find(key); found != named.end()) {
     event.key = found->second.first;
@@ -677,20 +684,20 @@ static KeyEvent key_event(int key) {
 
 static void send_key(int key, bool down) {
   switch (key) {
-  case 340:
-  case 344:
+  case KEY_LEFT_SHIFT:
+  case KEY_RIGHT_SHIFT:
     shift = down;
     break;
-  case 341:
-  case 345:
+  case KEY_LEFT_CONTROL:
+  case KEY_RIGHT_CONTROL:
     control = down;
     break;
-  case 342:
-  case 346:
+  case KEY_LEFT_ALT:
+  case KEY_RIGHT_ALT:
     alt = down;
     break;
-  case 343:
-  case 347:
+  case KEY_LEFT_SUPER:
+  case KEY_RIGHT_SUPER:
     meta = down;
     break;
   }
@@ -710,8 +717,24 @@ static void send_key(int key, bool down) {
   run_jobs();
 }
 
-// null0's GamepadButton -> kit/input/pad_types.ts GamepadButton. -1 has no match
-static const int PAD_BUTTONS[] = {-1, 12, 15, 13, 14, 3, 1, 0, 2, 4, 6, 5, 7, 8, -1, 9, 10, 11};
+// null0's GamepadButton -> kit/input/pad_types.ts GamepadButton
+static const std::map<int, int> PAD_BUTTONS = {
+  {GAMEPAD_BUTTON_UP, 12},
+  {GAMEPAD_BUTTON_RIGHT, 15},
+  {GAMEPAD_BUTTON_DOWN, 13},
+  {GAMEPAD_BUTTON_LEFT, 14},
+  {GAMEPAD_BUTTON_Y, 3},
+  {GAMEPAD_BUTTON_B, 1},
+  {GAMEPAD_BUTTON_A, 0},
+  {GAMEPAD_BUTTON_X, 2},
+  {GAMEPAD_BUTTON_LEFT_SHOULDER, 4},
+  {GAMEPAD_BUTTON_LEFT_TRIGGER, 6},
+  {GAMEPAD_BUTTON_RIGHT_SHOULDER, 5},
+  {GAMEPAD_BUTTON_RIGHT_TRIGGER, 7},
+  {GAMEPAD_BUTTON_SELECT, 8},
+  {GAMEPAD_BUTTON_START, 9},
+  {GAMEPAD_BUTTON_LEFT_THUMB, 10},
+  {GAMEPAD_BUTTON_RIGHT_THUMB, 11}};
 static const int PAD_COUNT = 4;
 
 struct Pad {
@@ -722,10 +745,11 @@ static Pad pads[PAD_COUNT];
 
 static void send_button(int button, unsigned int player, bool down) {
   // keys arrive here too, as player 9999, but the UI already has those as keys
-  if (player >= PAD_COUNT || button < 0 || button >= (int)std::size(PAD_BUTTONS) || PAD_BUTTONS[button] < 0) {
+  auto found = PAD_BUTTONS.find(button);
+  if (player >= PAD_COUNT || found == PAD_BUTTONS.end()) {
     return;
   }
-  int &held = pads[player].buttons[PAD_BUTTONS[button]];
+  int &held = pads[player].buttons[found->second];
   // some hosts repeat buttonDown every frame that it's held
   if (pads[player].seen && held == down) {
     return;
@@ -775,6 +799,9 @@ void load() {
   JSValue performance = JS_NewObject(ctx);
   define(performance, performance_functions);
   JS_SetPropertyStr(ctx, global, "performance", performance);
+  JSValue console = JS_NewObject(ctx);
+  define(console, console_functions);
+  JS_SetPropertyStr(ctx, global, "console", console);
   JSValue native = JS_NewObject(ctx);
   define(native, native_functions);
   JS_SetPropertyStr(ctx, global, "__native", native);
@@ -823,52 +850,48 @@ void unload() {
   fflush(stdout);
 }
 
-NULL0_EXPORT("buttonDown")
-void buttonDown(int button, unsigned int player) {
+// what the UI does with each callback, before the cart gets it
+
+static void ui_buttonDown(int button, unsigned int player) {
   send_button(button, player, true);
-  call_cart("buttonDown", {JS_NewInt32(ctx, button), JS_NewUint32(ctx, player)});
 }
 
-NULL0_EXPORT("buttonUp")
-void buttonUp(int button, unsigned int player) {
+static void ui_buttonUp(int button, unsigned int player) {
   send_button(button, player, false);
-  call_cart("buttonUp", {JS_NewInt32(ctx, button), JS_NewUint32(ctx, player)});
 }
 
-NULL0_EXPORT("keyDown")
-void keyDown(int key) {
+static void ui_keyDown(int key) {
   send_key(key, true);
-  call_cart("keyDown", {JS_NewInt32(ctx, key)});
 }
 
-NULL0_EXPORT("keyUp")
-void keyUp(int key) {
+static void ui_keyUp(int key) {
   send_key(key, false);
-  call_cart("keyUp", {JS_NewInt32(ctx, key)});
 }
 
-// null0: 1 left, 2 right, 3 middle. bureau: 0 left, 1 middle, 2 right
-static int pointer_button(unsigned int button) {
-  return button == 2 ? 2 : button == 3 ? 1 :
-                                         0;
+// bureau: 0 left, 1 middle, 2 right
+static int pointer_button(int button) {
+  switch (button) {
+  case MOUSE_BUTTON_RIGHT:
+    return 2;
+  case MOUSE_BUTTON_MIDDLE:
+    return 1;
+  default:
+    return 0;
+  }
 }
 
-NULL0_EXPORT("mouseDown")
-void mouseDown(unsigned int button) {
+static void ui_mouseDown(int button) {
   send_pointer(PointerEvent::Kind::Down, pointer_button(button));
-  call_cart("mouseDown", {JS_NewUint32(ctx, button)});
 }
 
-NULL0_EXPORT("mouseUp")
-void mouseUp(unsigned int button) {
+static void ui_mouseUp(int button) {
   send_pointer(PointerEvent::Kind::Up, pointer_button(button));
-  call_cart("mouseUp", {JS_NewUint32(ctx, button)});
 }
 
-NULL0_EXPORT("mouseMoved")
-void mouseMoved(float x, float y) {
+static void ui_mouseMoved(float x, float y) {
   mouse_x = x;
   mouse_y = y;
   send_pointer(PointerEvent::Kind::Move);
-  call_cart("mouseMoved", {JS_NewFloat64(ctx, x), JS_NewFloat64(ctx, y)});
 }
+
+#include "callbacks.hpp"
