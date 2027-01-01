@@ -5458,7 +5458,7 @@
     },
     "bureau": {
       "id": "bureau",
-      "binding": "carts/js/null0.d.ts",
+      "binding": "carts/bureau/null0.d.ts",
       "example": "carts/bureau/simple",
       "title": "React (Bureau)",
       "image": "bureau",
